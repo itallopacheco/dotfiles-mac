@@ -39,6 +39,11 @@ unstow-%: ## Unstow a single package (e.g. make unstow-zsh)
 
 check: ## Verify all symlinks are intact
 	@for pkg in $(PACKAGES); do \
-		stow -n -d $(DOTFILES_DIR) -t $(TARGET) $$pkg 2>&1 | grep -v "^$$" || true; \
+		out=$$(stow -n -R -d $(DOTFILES_DIR) -t $(TARGET) $$pkg 2>&1 | grep -v "^WARNING" | grep -v "^$$"); \
+		if [ -z "$$out" ]; then \
+			printf "  \033[32mOK\033[0m    %s\n" "$$pkg"; \
+		else \
+			printf "  \033[31mDIRTY\033[0m %s\n" "$$pkg"; \
+			echo "$$out" | sed 's/^/        /'; \
+		fi; \
 	done
-	@echo "Check complete."

@@ -1,0 +1,5 @@
+.DS_Store
+*.swp
+*.swo
+git/.config/git/work
+git/.config/git/local

@@ -1,0 +1,44 @@
+.PHONY: help install restow unstow check deps
+
+# Add stow packages here as you create them
+PACKAGES = git
+
+DOTFILES_DIR := $(shell pwd)
+TARGET := $(HOME)
+
+help: ## Show all available commands
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
+
+deps: ## Check required dependencies
+	@command -v stow >/dev/null 2>&1 || { echo "stow not found. Install with: brew install stow"; exit 1; }
+	@echo "All dependencies present."
+
+install: deps ## First-time setup: stow all packages
+	@for pkg in $(PACKAGES); do \
+		echo "Stowing $$pkg..."; \
+		stow -d $(DOTFILES_DIR) -t $(TARGET) $$pkg; \
+	done
+
+restow: ## Re-stow all packages (fix conflicts)
+	@for pkg in $(PACKAGES); do \
+		echo "Restowing $$pkg..."; \
+		stow -R -d $(DOTFILES_DIR) -t $(TARGET) $$pkg; \
+	done
+
+unstow: ## Remove all symlinks
+	@for pkg in $(PACKAGES); do \
+		echo "Unstowing $$pkg..."; \
+		stow -D -d $(DOTFILES_DIR) -t $(TARGET) $$pkg; \
+	done
+
+stow-%: ## Stow a single package (e.g. make stow-zsh)
+	stow -d $(DOTFILES_DIR) -t $(TARGET) $*
+
+unstow-%: ## Unstow a single package (e.g. make unstow-zsh)
+	stow -D -d $(DOTFILES_DIR) -t $(TARGET) $*
+
+check: ## Verify all symlinks are intact
+	@for pkg in $(PACKAGES); do \
+		stow -n -d $(DOTFILES_DIR) -t $(TARGET) $$pkg 2>&1 | grep -v "^$$" || true; \
+	done
+	@echo "Check complete."

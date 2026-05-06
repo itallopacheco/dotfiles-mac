@@ -1,7 +1,7 @@
 .PHONY: help install restow unstow check deps
 
 # Add stow packages here as you create them
-PACKAGES = git zsh
+PACKAGES = git zsh ghostty
 
 DOTFILES_DIR := $(shell pwd)
 TARGET := $(HOME)

@@ -1,7 +1,7 @@
 .PHONY: help install restow unstow check deps
 
 # Add stow packages here as you create them
-PACKAGES = git zsh ghostty tmux
+PACKAGES = git zsh ghostty tmux claude
 
 DOTFILES_DIR := $(shell pwd)
 TARGET := $(HOME)
@@ -18,6 +18,16 @@ install: deps ## First-time setup: stow all packages
 		echo "Stowing $$pkg..."; \
 		stow -d $(DOTFILES_DIR) -t $(TARGET) $$pkg; \
 	done
+	@$(MAKE) sync-claude
+
+sync-claude: ## Merge portable settings.local.json into machine-managed settings.json
+	@local=$(HOME)/.claude/settings.local.json; \
+	settings=$(HOME)/.claude/settings.json; \
+	if [ ! -f "$$local" ]; then echo "No settings.local.json found, skipping."; exit 0; fi; \
+	if [ ! -f "$$settings" ]; then echo '{}' > "$$settings"; fi; \
+	jq -n 'input as $$s | input | del(.permissions) | . as $$p | $$s | . + $$p' "$$settings" "$$local" > "$$settings.tmp" \
+		&& mv "$$settings.tmp" "$$settings" \
+		&& echo "Claude settings synced."
 
 restow: ## Re-stow all packages (fix conflicts)
 	@for pkg in $(PACKAGES); do \

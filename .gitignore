@@ -3,3 +3,9 @@
 *.swo
 git/.config/git/work
 git/.config/git/local
+
+# claude: machine-managed settings (Claude Code writes permissions here)
+claude/.claude/settings.json
+# but settings.local.json is the portable source of truth - track it explicitly
+# (overrides ~/.config/git/ignore which excludes settings.local.json globally)
+!claude/.claude/settings.local.json

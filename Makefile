@@ -11,7 +11,7 @@ help: ## Show all available commands
 
 deps: ## Check required dependencies (binaries + dirs)
 	@ok=true; \
-	for cmd in brew stow git make jq zsh tmux glow reattach-to-user-namespace ghostty claude agent-browser code; do \
+	for cmd in brew stow git make jq zsh tmux glow reattach-to-user-namespace ghostty claude agent-browser gh code; do \
 		if command -v $$cmd >/dev/null 2>&1; then \
 			printf "  \033[32mOK\033[0m    %s (%s)\n" "$$cmd" "$$(command -v $$cmd)"; \
 		else \

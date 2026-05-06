@@ -34,7 +34,7 @@ Provides `git`, `make`, `curl`, `clang`.
 ### 3. Brew packages
 
 ```bash
-brew install stow tmux jq glow reattach-to-user-namespace agent-browser
+brew install stow tmux jq glow reattach-to-user-namespace agent-browser gh
 brew install --cask ghostty font-zed-mono-nerd-font
 ```
 
@@ -46,6 +46,7 @@ brew install --cask ghostty font-zed-mono-nerd-font
 | `glow`                        | `prefix /` cheatsheet popup in tmux           |
 | `reattach-to-user-namespace`  | tmux clipboard integration on macOS           |
 | `agent-browser`               | Claude `/qa` and `/browser` skills            |
+| `gh`                          | Claude `/po` and `/commit --pr` skills (GitHub) |
 | `ghostty` (cask)              | terminal emulator                             |
 | `font-zed-mono-nerd-font`     | terminal font configured in Ghostty           |
 

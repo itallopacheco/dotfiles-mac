@@ -1,4 +1,4 @@
-.PHONY: help install restow unstow check deps
+.PHONY: help install restow unstow check deps lint sync-claude
 
 # Add stow packages here as you create them
 PACKAGES = git zsh ghostty tmux claude
@@ -9,9 +9,23 @@ TARGET := $(HOME)
 help: ## Show all available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
 
-deps: ## Check required dependencies
-	@command -v stow >/dev/null 2>&1 || { echo "stow not found. Install with: brew install stow"; exit 1; }
-	@echo "All dependencies present."
+deps: ## Check required dependencies (binaries + dirs)
+	@ok=true; \
+	for cmd in brew stow git make jq zsh tmux glow reattach-to-user-namespace ghostty claude agent-browser code; do \
+		if command -v $$cmd >/dev/null 2>&1; then \
+			printf "  \033[32mOK\033[0m    %s (%s)\n" "$$cmd" "$$(command -v $$cmd)"; \
+		else \
+			printf "  \033[31mMISS\033[0m  %s\n" "$$cmd"; ok=false; \
+		fi; \
+	done; \
+	for dir in $(HOME)/.oh-my-zsh $(HOME)/.sdkman; do \
+		if [ -d "$$dir" ]; then \
+			printf "  \033[32mOK\033[0m    %s\n" "$$dir"; \
+		else \
+			printf "  \033[31mMISS\033[0m  %s\n" "$$dir"; ok=false; \
+		fi; \
+	done; \
+	$$ok && echo "All dependencies found." || (echo "Some dependencies are missing." && false)
 
 install: deps ## First-time setup: stow all packages
 	@for pkg in $(PACKAGES); do \
@@ -57,3 +71,14 @@ check: ## Verify all symlinks are intact
 			echo "$$out" | sed 's/^/        /'; \
 		fi; \
 	done
+
+lint: ## Catch hardcoded /Users/ paths in tracked files
+	@echo "Checking tracked files for hardcoded /Users/ paths..."
+	@if git ls-files | grep -vE '^(Makefile|README\.md)$$' \
+			| xargs grep -nH "/Users/" 2>/dev/null \
+			| grep -v 'github.com' ; then \
+		printf "\033[31mFound hardcoded paths. Fix or whitelist them in the lint rule.\033[0m\n"; \
+		false; \
+	else \
+		printf "\033[32mClean.\033[0m No hardcoded paths found.\n"; \
+	fi

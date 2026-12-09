@@ -34,12 +34,16 @@ install: deps ## First-time setup: stow all packages
 	done
 	@$(MAKE) sync-claude
 
-sync-claude: ## Merge portable settings.local.json into machine-managed settings.json
+sync-claude: ## Merge portable settings.local.json into machine-managed settings.json (hooks merged per event, machine keys win)
 	@local=$(HOME)/.claude/settings.local.json; \
 	settings=$(HOME)/.claude/settings.json; \
 	if [ ! -f "$$local" ]; then echo "No settings.local.json found, skipping."; exit 0; fi; \
 	if [ ! -f "$$settings" ]; then echo '{}' > "$$settings"; fi; \
-	jq -n 'input as $$s | input | del(.permissions) | . as $$p | $$s | . + $$p' "$$settings" "$$local" > "$$settings.tmp" \
+	jq -n 'input as $$s | (input | del(.permissions)) as $$p \
+		| ($$p + $$s) \
+		| .hooks = reduce (($$p.hooks // {}), ($$s.hooks // {}) | to_entries[]) as $$e \
+			({}; .[$$e.key] = ((.[$$e.key] // []) + $$e.value | unique)) \
+		| if .hooks == {} then del(.hooks) else . end' "$$settings" "$$local" > "$$settings.tmp" \
 		&& mv "$$settings.tmp" "$$settings" \
 		&& echo "Claude settings synced."
 

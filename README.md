@@ -33,8 +33,20 @@ Provides `git`, `make`, `curl`, `clang`.
 
 ### 3. Brew packages
 
+Everything lives in the `Brewfile`, so a fresh machine needs one command.
+It needs the repo cloned, so either jump to step 7 and come back, or run
+the short install below now and `brew bundle install` later:
+
 ```bash
-brew install stow tmux jq glow reattach-to-user-namespace agent-browser gh
+cd ~/Projects/dotfiles-mac && brew bundle install
+```
+
+That installs the formulae, the casks (apps and fonts), the VS Code
+extensions and the Go tools in one pass. To install only what the
+dotfiles themselves need, without the GUI apps:
+
+```bash
+brew install stow tmux glow reattach-to-user-namespace agent-browser gh
 brew install --cask ghostty font-zed-mono-nerd-font
 ```
 
@@ -42,13 +54,24 @@ brew install --cask ghostty font-zed-mono-nerd-font
 | ----------------------------- | --------------------------------------------- |
 | `stow`                        | symlink manager for the dotfiles              |
 | `tmux`                        | terminal multiplexer                          |
-| `jq`                          | `make sync-claude` JSON merge                 |
 | `glow`                        | `prefix /` cheatsheet popup in tmux           |
 | `reattach-to-user-namespace`  | tmux clipboard integration on macOS           |
 | `agent-browser`               | Claude `/qa` and `/browser` skills            |
 | `gh`                          | Claude `/po` and `/commit --pr` skills (GitHub) |
 | `ghostty` (cask)              | terminal emulator                             |
 | `font-zed-mono-nerd-font`     | terminal font configured in Ghostty           |
+
+`jq` is used by `make sync-claude` and ships with macOS at `/usr/bin/jq`,
+so it is not in the `Brewfile`.
+
+Apps with no cask, install by hand: Xcode (App Store), Maestri,
+PrimoDock, IRPF.
+
+To refresh the `Brewfile` after installing something new:
+
+```bash
+brew bundle dump --force
+```
 
 After installing `agent-browser`, run `agent-browser install` once
 to download the bundled Chromium build.

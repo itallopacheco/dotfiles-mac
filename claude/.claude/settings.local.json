@@ -4,28 +4,6 @@
     "type": "command",
     "command": "$HOME/.claude/statusline-command.sh"
   },
-  "hooks": {
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/notify-ready.sh"
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/notify-ready.sh"
-          }
-        ]
-      }
-    ]
-  },
   "permissions": {
     "allow": []
   }

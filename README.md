@@ -13,7 +13,7 @@ Inspired by [leandronsp/dotfiles](https://github.com/leandronsp/dotfiles).
 | `zsh`     | `.zshenv`, `.zprofile`, `.zshrc` (oh-my-zsh, prompt, SDKMAN) |
 | `ghostty` | `.config/ghostty/config` (Gruvbox Dark, ZedMono Nerd Font)   |
 | `tmux`    | `.tmux.conf` + `.tmux.cheatsheet.md` (Everforest, prefix C-a)|
-| `claude`  | `.claude/` (CLAUDE.md, hooks, skills, agents, statusline)    |
+| `claude`  | `.claude/` (CLAUDE.md, skills, agents, statusline)           |
 
 ## Fresh macOS setup
 
@@ -154,13 +154,14 @@ make sync-claude    Merge settings.local.json into ~/.claude/settings.json
 ## Claude integration
 
 `claude/.claude/` ships a global `CLAUDE.md`, a custom statusline,
-a `notify-ready` hook for tmux, ten skills (`/commit`, `/handoff`,
+ten skills (`/commit`, `/handoff`,
 `/bugfix`, `/sync`, `/skill-creator`, `/qa`, `/browser`, `/dev`,
 `/po`, `/review`), and seven user-level agents (`scout`, three
 reviewers, `review-auditor`, `tdd-driver`, `tdd-navigator`).
 
-The tmux status bar reads `/tmp/claude-statusline-<pane_id>` to
-display per-pane Claude session info (model, ctx%, rate-limit usage).
+The statusline prints model, ctx% and rate-limit usage in Claude Code.
+Inside tmux it also writes `/tmp/claude-statusline-<pane_id>`, which the
+tmux status bar reads.
 
 ## Tmux
 

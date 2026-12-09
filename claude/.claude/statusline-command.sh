@@ -13,9 +13,9 @@ output="$short_model · ctx:${ctx}%"
 [ -n "$usage_5h" ] && output="$output · 5h:${usage_5h}%"
 [ -n "$usage_7d" ] && output="$output · 7d:${usage_7d}%"
 
-# Save per-pane for tmux
+# Inside tmux, also save per-pane for the tmux status bar
 if [ -n "$TMUX_PANE" ]; then
   echo "$output" > "/tmp/claude-statusline-${TMUX_PANE}"
 fi
 
-# Output nothing to Claude Code (tmux reads from file)
+echo "$output"
